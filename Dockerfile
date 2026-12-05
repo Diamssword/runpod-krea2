@@ -4,7 +4,14 @@ FROM runpod/worker-comfyui:5.10.0-base
 RUN comfy --skip-prompt --workspace /comfyui update all
 
 # Install ComfyUI Dynamic VRAM management dependency
-RUN python -m pip install --no-cache-dir --upgrade comfy-aimdo==0.6.2
+RUN python -m pip install --no-cache-dir --upgrade \
+    comfy-aimdo==0.6.0 \
+    comfy-kitchen==0.2.42
+
+RUN cd /comfyui && \
+    timeout 90s python main.py --cpu --listen 127.0.0.1 --port 8188 \
+    > /tmp/comfyui-startup.log 2>&1 || \
+    (cat /tmp/comfyui-startup.log && exit 1)
 
 # Verify that the missing module is available
 RUN python -c "import comfy_aimdo.storage; print('Comfy AimDo storage: OK')"
