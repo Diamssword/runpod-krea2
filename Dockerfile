@@ -1,0 +1,20 @@
+# RunPod Serverless ComfyUI worker.
+# Pin the worker release so rebuilds are reproducible; update deliberately.
+FROM runpod/worker-comfyui:5.11.0-base
+
+# The only third-party custom node in the supplied workflow.
+# BiRefNet background-removal nodes are part of ComfyUI core in this workflow.
+RUN comfy-node-install https://github.com/envy-ai/ComfyUI-Krea2-Pixel-Art-Refiner
+
+RUN comfy model download --url https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors --relative-path models/diffusion_models --filename krea2_turbo_fp8_scaled.safetensors
+
+RUN comfy model download --url https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors --relative-path models/text_encoders --filename qwen3vl_4b_fp8_scaled.safetensors
+
+RUN comfy model download --url https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors --relative-path models/vae --filename qwen_image_vae.safetensors
+
+RUN comfy model download --url https://huggingface.co/e-n-v-y/Krea-2-Pixel-Art/resolve/main/k2-pixel128.safetensors --relative-path models/loras --filename k2-pixel128.safetensors
+
+RUN comfy model download --url hhttps://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors --relative-path models/background_removal --filename birefnet.safetensors
+
+# Keep the original UI workflow inside the image for reference/documentation.
+COPY workflow/image_krea2_turbo_t2i.json /opt/krea2/image_krea2_turbo_t2i.json
