@@ -1,6 +1,6 @@
 # RunPod Serverless ComfyUI worker.
 # Pin the worker release so rebuilds are reproducible; update deliberately.
-FROM runpod/worker-comfyui:5.11.0-base
+FROM runpod/worker-comfyui:5.1.0-base
 
 # The only third-party custom node in the supplied workflow.
 # BiRefNet background-removal nodes are part of ComfyUI core in this workflow.
@@ -14,7 +14,7 @@ RUN comfy model download --url https://huggingface.co/Comfy-Org/Krea-2/resolve/m
 
 RUN comfy model download --url https://huggingface.co/e-n-v-y/Krea-2-Pixel-Art/resolve/main/k2-pixel128.safetensors --relative-path models/loras --filename k2-pixel128.safetensors
 
-RUN comfy model download --url hhttps://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors --relative-path models/background_removal --filename birefnet.safetensors
+RUN comfy model download --url https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors --relative-path models/background_removal --filename birefnet.safetensors
 
 # Keep the original UI workflow inside the image for reference/documentation.
 COPY workflow/image_krea2_turbo_t2i.json /opt/krea2/image_krea2_turbo_t2i.json
