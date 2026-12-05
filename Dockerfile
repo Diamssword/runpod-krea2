@@ -1,6 +1,6 @@
 # RunPod Serverless ComfyUI worker.
 # Pin the worker release so rebuilds are reproducible; update deliberately.
-FROM runpod/worker-comfyui:5.1.0-base
+FROM runpod/worker-comfyui:5.11.0-base
 
 # The only third-party custom node in the supplied workflow.
 # BiRefNet background-removal nodes are part of ComfyUI core in this workflow.
