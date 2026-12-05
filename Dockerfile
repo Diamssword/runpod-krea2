@@ -23,7 +23,19 @@ RUN python -c "import comfy_aimdo.storage; print('Comfy AimDo storage: OK')"
 
 # The only third-party custom node in the supplied workflow.
 # BiRefNet background-removal nodes are part of ComfyUI core in this workflow.
-RUN comfy-node-install https://github.com/envy-ai/ComfyUI-Krea2-Pixel-Art-Refiner
+#RUN comfy-node-install https://github.com/envy-ai/ComfyUI-Krea2-Pixel-Art-Refiner
+# Install Krea 2 Pixel Art Refiner directly
+RUN git clone --depth 1 \
+    https://github.com/envy-ai/ComfyUI-Krea2-Pixel-Art-Refiner.git \
+    /comfyui/custom_nodes/krea2_pixel_art_refiner
+
+# Install its declared dependencies into ComfyUI's own Python environment
+RUN /comfyui/.venv/bin/python -m pip install --no-cache-dir \
+    -e /comfyui/custom_nodes/krea2_pixel_art_refiner
+
+# Verify that the node's Python module actually imports
+RUN cd /comfyui && /comfyui/.venv/bin/python -c \
+    "import sys; sys.path.insert(0, '/comfyui/custom_nodes/krea2_pixel_art_refiner'); import nodes; print('Krea2PixelArtRefiner:', nodes.Krea2PixelArtRefiner)"
 
 RUN comfy model download --url https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors --relative-path models/diffusion_models --filename krea2_turbo_fp8_scaled.safetensors
 
