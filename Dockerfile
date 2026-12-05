@@ -1,7 +1,9 @@
 # RunPod Serverless ComfyUI worker.
 # Pin the worker release so rebuilds are reproducible; update deliberately.
 FROM runpod/worker-comfyui:5.10.0-base
-RUN comfy --workspace /comfyui update comfy --version latest
+RUN ln -sfn /comfyui /ComfyUI \
+    && cd /ComfyUI \
+    && /usr/bin/yes | comfy update comfy --version nightly
 # The only third-party custom node in the supplied workflow.
 # BiRefNet background-removal nodes are part of ComfyUI core in this workflow.
 RUN comfy-node-install https://github.com/envy-ai/ComfyUI-Krea2-Pixel-Art-Refiner
