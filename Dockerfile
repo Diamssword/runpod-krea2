@@ -9,9 +9,14 @@ RUN python -m pip install --no-cache-dir --upgrade \
     comfy-kitchen==0.2.42
 
 RUN cd /comfyui && \
-    timeout 90s python main.py --cpu --listen 127.0.0.1 --port 8188 \
-    > /tmp/comfyui-startup.log 2>&1 || \
-    (cat /tmp/comfyui-startup.log && exit 1)
+    python main.py --cpu --listen 127.0.0.1 --port 8188 \
+    > /tmp/comfyui-startup.log 2>&1 & \
+    PID=$!; \
+    sleep 90; \
+    kill $PID 2>/dev/null || true; \
+    wait $PID 2>/dev/null || true; \
+    cat /tmp/comfyui-startup.log; \
+    grep -q "To see the GUI go to:" /tmp/comfyui-startup.log
 
 # Verify that the missing module is available
 RUN python -c "import comfy_aimdo.storage; print('Comfy AimDo storage: OK')"
