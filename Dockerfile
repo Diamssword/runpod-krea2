@@ -38,7 +38,7 @@ RUN /opt/venv/bin/python -c \
     "import cv2; print('OpenCV OK:', cv2.__version__)"
 
 # Verify that the node's Python module actually imports
-RUN cd /comfyui && /comfyui/.venv/bin/python -c \
+RUN cd /comfyui && /opt/venv/bin/python -c \
     "import sys; sys.path.insert(0, '/comfyui/custom_nodes/krea2_pixel_art_refiner'); import nodes; print('Krea2PixelArtRefiner:', nodes.Krea2PixelArtRefiner)"
 
 RUN comfy model download --url https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors --relative-path models/diffusion_models --filename krea2_turbo_fp8_scaled.safetensors
