@@ -29,9 +29,13 @@ RUN git clone --depth 1 \
     https://github.com/envy-ai/ComfyUI-Krea2-Pixel-Art-Refiner.git \
     /comfyui/custom_nodes/krea2_pixel_art_refiner
 
-# Install its declared dependencies into ComfyUI's own Python environment
-RUN /comfyui/.venv/bin/python -m pip install --no-cache-dir \
+# Install into the SAME Python environment used by the RunPod worker
+RUN /opt/venv/bin/python -m pip install --no-cache-dir \
     -e /comfyui/custom_nodes/krea2_pixel_art_refiner
+
+# Verify dependencies and node module using the runtime Python
+RUN /opt/venv/bin/python -c \
+    "import cv2; print('OpenCV OK:', cv2.__version__)"
 
 # Verify that the node's Python module actually imports
 RUN cd /comfyui && /comfyui/.venv/bin/python -c \
