@@ -65,11 +65,22 @@ COPY ["workflow/Krea2 - Multi Reference.json", "/opt/krea2/Krea2 - Multi Referen
 COPY workflow/workflow_api_refmix.json /opt/krea2/workflow_api_refmix.json
 
 # The updated ComfyUI must expose the core reference nodes used by that graph.
+# Diagnose and verify the core reference nodes using the runtime Python.
 RUN cd /comfyui && /opt/venv/bin/python -c \
-    "import sys; sys.path.insert(0, '/comfyui'); \
-     from comfy_extras.nodes_qwen import TextEncodeQwenImageEditPlus; \
-     from comfy_extras.nodes_flux import FluxKontextMultiReferenceLatentMethod; \
-     print('Krea2 reference nodes:', TextEncodeQwenImageEditPlus.__name__, FluxKontextMultiReferenceLatentMethod.__name__)"
+    "import sys, traceback, importlib; \
+     print('Python:', sys.executable); \
+     print('ComfyUI revision:'); \
+     import subprocess; \
+     subprocess.run(['git', 'rev-parse', 'HEAD'], check=False); \
+     print('Testing Qwen reference node...'); \
+     qwen = importlib.import_module('comfy_extras.nodes_qwen'); \
+     print('Qwen module:', qwen.__file__); \
+     print('Qwen node:', qwen.TextEncodeQwenImageEditPlus.__name__); \
+     print('Testing Flux reference node...'); \
+     flux = importlib.import_module('comfy_extras.nodes_flux'); \
+     print('Flux module:', flux.__file__); \
+     print('Flux node:', flux.FluxKontextMultiReferenceLatentMethod.__name__); \
+     print('SUCCESS: Both Krea2 reference nodes available.')"
 
 # Fail fast if the reference LoRA did not land in the image.
 RUN test -s /comfyui/models/loras/krea2_style_reference.safetensors
