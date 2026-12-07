@@ -4,7 +4,7 @@ FROM runpod/worker-comfyui:5.10.0-base
 RUN comfy --skip-prompt --workspace /comfyui update all
 
 # Install ComfyUI Dynamic VRAM management dependency
-RUN python -m pip install --no-cache-dir --upgrade \
+RUN /opt/venv/bin/python -m pip install --no-cache-dir --upgrade \
     comfy-aimdo==0.6.0 \
     comfy-kitchen==0.2.42
 
