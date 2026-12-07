@@ -66,48 +66,11 @@ COPY ["workflow/Krea2 - Multi Reference.json", "/opt/krea2/Krea2 - Multi Referen
 COPY workflow/workflow_api_refmix.json /opt/krea2/workflow_api_refmix.json
 
 
-# Verify core Krea 2 multi-reference nodes.
-RUN cd /comfyui && /opt/venv/bin/python - <<'PY'
-import sys
-import traceback
-import importlib
-
-print("\n========== KREA2 NODE DIAGNOSTICS ==========")
-print("Python:", sys.executable)
-
-checks = [
-    ("comfy_extras.nodes_qwen", "TextEncodeQwenImageEditPlus"),
-    ("comfy_extras.nodes_flux", "FluxKontextMultiReferenceLatentMethod"),
-]
-
-failures = []
-
-for module_name, class_name in checks:
-    print(f"\n--- Checking {module_name} ---")
-
-    try:
-        module = importlib.import_module(module_name)
-        print("Module:", module.__file__)
-
-        node = getattr(module, class_name)
-        print("SUCCESS:", node.__name__)
-
-    except Exception as exc:
-        print("IMPORT FAILED:", module_name, class_name)
-        traceback.print_exc()
-        failures.append(f"{module_name}.{class_name}: {exc}")
-
-print("\n========== END DIAGNOSTICS ==========")
-
-if failures:
-    print("\nFAILED CHECKS:")
-    for failure in failures:
-        print(failure)
-    sys.exit(1)
-
-print("\nSUCCESS: BOTH KREA2 REFERENCE NODES AVAILABLE")
-PY
-
-
+# Verify Krea 2 node definitions without initializing CUDA.
+RUN grep -q 'class TextEncodeQwenImageEditPlus' \
+    /comfyui/comfy_extras/nodes_qwen.py && \
+    grep -q 'class FluxKontextMultiReferenceLatentMethod' \
+    /comfyui/comfy_extras/nodes_flux.py && \
+    echo "Krea 2 reference node definitions: OK"
 # Fail fast if the reference LoRA did not land in the image.
 RUN test -s /comfyui/models/loras/krea2_style_reference.safetensors
