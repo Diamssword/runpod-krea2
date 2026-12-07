@@ -9,7 +9,7 @@ RUN /opt/venv/bin/python -m pip install --no-cache-dir --upgrade \
     comfy-kitchen==0.2.42
 
 RUN cd /comfyui && \
-    python main.py --cpu --listen 127.0.0.1 --port 8188 \
+    /opt/venv/bin/python main.py --cpu --listen 127.0.0.1 --port 8188 \
     > /tmp/comfyui-startup.log 2>&1 & \
     PID=$!; \
     sleep 90; \
@@ -19,7 +19,8 @@ RUN cd /comfyui && \
     grep -q "To see the GUI go to:" /tmp/comfyui-startup.log
 
 # Verify that the missing module is available
-RUN /opt/venv/bin/python -c \ "import comfy_aimdo.storage; print('Comfy AimDo storage: OK')"
+RUN /opt/venv/bin/python -c \
+    "import comfy_aimdo.storage; print('Comfy AimDo storage: OK')"
 
 # The only third-party custom node in the pixel-art workflow.
 # BiRefNet background-removal nodes are part of ComfyUI core in this workflow.
@@ -64,52 +65,49 @@ COPY ["workflow/Krea2 - Multi Reference.json", "/opt/krea2/Krea2 - Multi Referen
 # Flattened API graph submitted by the RunPod client (input.workflow).
 COPY workflow/workflow_api_refmix.json /opt/krea2/workflow_api_refmix.json
 
-# The updated ComfyUI must expose the core reference nodes used by that graph.
-# Diagnose and verify the core reference nodes using the runtime Python.
-# TEMPORARY DIAGNOSTIC: identify the exact ComfyUI import failure.
+
+# Verify core Krea 2 multi-reference nodes.
 RUN cd /comfyui && /opt/venv/bin/python - <<'PY'
 import sys
-import ast
 import traceback
 import importlib
 
 print("\n========== KREA2 NODE DIAGNOSTICS ==========")
 print("Python:", sys.executable)
 
-for module_name, class_name in [
+checks = [
     ("comfy_extras.nodes_qwen", "TextEncodeQwenImageEditPlus"),
     ("comfy_extras.nodes_flux", "FluxKontextMultiReferenceLatentMethod"),
-]:
+]
+
+failures = []
+
+for module_name, class_name in checks:
     print(f"\n--- Checking {module_name} ---")
 
-    module_path = "/comfyui/" + module_name.replace(".", "/") + ".py"
-
     try:
-        with open(module_path, "r") as f:
-            tree = ast.parse(f.read())
-
-        classes = [
-            node.name for node in tree.body
-            if isinstance(node, ast.ClassDef)
-        ]
-
-        print("File exists: YES")
-        print("Expected class in source:", class_name in classes)
-
         module = importlib.import_module(module_name)
+        print("Module:", module.__file__)
 
-        print("Module imported:", module.__file__)
-        print("Class available:", hasattr(module, class_name))
+        node = getattr(module, class_name)
+        print("SUCCESS:", node.__name__)
 
-        if hasattr(module, class_name):
-            print("SUCCESS:", getattr(module, class_name).__name__)
-
-    except Exception:
-        print("IMPORT FAILED:")
+    except Exception as exc:
+        print("IMPORT FAILED:", module_name, class_name)
         traceback.print_exc()
+        failures.append(f"{module_name}.{class_name}: {exc}")
 
-print("\n========== END DIAGNOSTICS ==========\n")
+print("\n========== END DIAGNOSTICS ==========")
+
+if failures:
+    print("\nFAILED CHECKS:")
+    for failure in failures:
+        print(failure)
+    sys.exit(1)
+
+print("\nSUCCESS: BOTH KREA2 REFERENCE NODES AVAILABLE")
 PY
+
 
 # Fail fast if the reference LoRA did not land in the image.
 RUN test -s /comfyui/models/loras/krea2_style_reference.safetensors
